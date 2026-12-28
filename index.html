@@ -1,0 +1,2530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#040714">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <title>UFO DRIVE MISSION - 60FPS HIGH PERFORMANCE</title>
+  <style>
+    :root {
+      --ad-top-height: 56px;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #040714;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    /* Dedicated Top Banner Ad Safe Zone (Always Visible, Zero HUD Overlap) */
+    #top-banner-ad-slot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: calc(var(--ad-top-height) + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
+      background: linear-gradient(180deg, rgba(4, 7, 20, 0.98) 0%, rgba(8, 14, 34, 0.95) 100%);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+      box-shadow: 0 3px 16px rgba(0, 0, 0, 0.7);
+      z-index: 95;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: auto;
+    }
+    .top-ad-preview {
+      width: min(468px, calc(100% - 16px));
+      height: 46px;
+      background: linear-gradient(90deg, rgba(16, 28, 60, 0.95), rgba(26, 16, 56, 0.95));
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .top-ad-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .top-ad-tag {
+      background: #ffaa00;
+      color: #000;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+    .top-ad-copy {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e4f4ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-ad-cta {
+      background: linear-gradient(45deg, #00f0ff, #00ff88);
+      color: #020510;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 5px 10px;
+      border-radius: 12px;
+      letter-spacing: 0.8px;
+      flex-shrink: 0;
+    }
+    
+    /* Sleek Cyberpunk HUD (Positioned strictly BELOW Top Ad Zone & ABOVE Bottom Controls) */
+    #hud {
+      position: absolute;
+      top: calc(var(--ad-top-height) + env(safe-area-inset-top));
+      left: 0;
+      width: 100%;
+      height: calc(100% - var(--ad-top-height) - env(safe-area-inset-top));
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 24px 96px;
+    }
+    
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+      gap: 8px;
+    }
+    .hud-card {
+      background: rgba(8, 14, 32, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      box-shadow: 0 4px 15px rgba(0, 240, 255, 0.2);
+      border-radius: 10px;
+      padding: 8px 16px;
+      color: #fff;
+    }
+    .hud-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #00f0ff;
+      margin-bottom: 2px;
+      font-weight: 800;
+    }
+    .hud-val {
+      font-size: 22px;
+      font-weight: 900;
+      font-family: 'Courier New', monospace;
+      text-shadow: 0 0 10px #00f0ff;
+    }
+    
+    .shield-container {
+      width: 120px;
+      height: 8px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      margin-top: 5px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 0, 100, 0.4);
+    }
+    #shield-bar {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff0055, #00f0ff);
+      box-shadow: 0 0 8px #00f0ff;
+      transition: width 0.2s ease;
+    }
+
+    .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      width: 100%;
+    }
+    .speedo-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      background: rgba(8, 14, 32, 0.55);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+    }
+    .speedo-number {
+      font-size: 46px;
+      font-weight: 900;
+      font-family: 'Impact', -apple-system, sans-serif;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 0 20px #00f0ff, 0 0 40px rgba(0,240,255,0.6);
+    }
+    .speedo-unit {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: #00f0ff;
+      font-weight: bold;
+      margin-top: -2px;
+    }
+    .gear-box {
+      font-size: 13px;
+      font-weight: bold;
+      color: #ff0077;
+      background: rgba(255, 0, 119, 0.15);
+      border: 1px solid #ff0077;
+      padding: 2px 10px;
+      border-radius: 5px;
+      margin-top: 4px;
+      text-shadow: 0 0 8px #ff0077;
+      letter-spacing: 2px;
+    }
+    
+    .nitro-wrap {
+      width: 150px;
+    }
+    .nitro-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #ff00aa;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+    .nitro-track {
+      width: 100%;
+      height: 9px;
+      background: rgba(255, 0, 170, 0.15);
+      border: 1px solid #ff00aa;
+      border-radius: 5px;
+      overflow: hidden;
+      box-shadow: 0 0 8px rgba(255,0,170,0.3);
+    }
+    #nitro-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff00aa, #00ffff);
+      box-shadow: 0 0 10px #ff00aa;
+      transition: width 0.1s linear;
+    }
+
+    .hud-actions {
+      pointer-events: auto;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-hud {
+      background: rgba(10, 20, 45, 0.85);
+      border: 1px solid #00f0ff;
+      color: #00f0ff;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+    .btn-hud:hover {
+      background: #00f0ff;
+      color: #050a18;
+      box-shadow: 0 0 12px #00f0ff;
+    }
+
+    #floating-banner {
+      position: absolute;
+      top: 32%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5);
+      font-size: 32px;
+      font-weight: 900;
+      color: #ff00aa;
+      text-shadow: 0 0 20px #ff00aa, 0 0 40px #00f0ff;
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 20;
+    }
+    #floating-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+
+    /* Mobile Controls */
+    #mobile-controls {
+      position: absolute;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      left: 0;
+      width: 100%;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .touch-btn {
+      pointer-events: auto;
+      width: 68px;
+      height: 68px;
+      background: rgba(10, 22, 50, 0.7);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 2px solid rgba(0, 240, 255, 0.6);
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #00f0ff;
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+      touch-action: manipulation;
+    }
+    .touch-btn:active {
+      background: rgba(0, 240, 255, 0.4);
+      transform: scale(0.92);
+    }
+    .touch-group {
+      display: flex;
+      gap: 12px;
+    }
+    .touch-btn.nitro {
+      border-color: #ff00aa;
+      color: #ff00aa;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+    .touch-btn.brake {
+      border-color: #ff3344;
+      color: #ff3344;
+      font-size: 13px;
+    }
+
+    /* Loading Screen */
+    #loader-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding-top: calc(var(--ad-top-height) + env(safe-area-inset-top));
+      background: radial-gradient(circle at center, #0f1938 0%, #040610 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 90;
+      color: #00f0ff;
+      transition: opacity 0.4s ease;
+    }
+    .loader-title {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      text-shadow: 0 0 25px #00f0ff;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .loader-sub {
+      font-size: 12px;
+      color: #ff00aa;
+      letter-spacing: 4px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+    .progress-bar-wrap {
+      width: 300px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(0,240,255,0.3);
+    }
+    #progress-fill {
+      width: 10%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff00aa, #00f0ff);
+      transition: width 0.15s ease;
+    }
+    #loading-status {
+      font-size: 12px;
+      color: #8899bb;
+      margin-top: 12px;
+      letter-spacing: 1px;
+    }
+    #start-btn {
+      display: none;
+      margin-top: 26px;
+      padding: 15px 48px;
+      background: linear-gradient(45deg, #ff00aa, #00f0ff);
+      border: none;
+      color: #030612;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 0 30px #00f0ff;
+      transition: all 0.2s;
+    }
+    #start-btn:hover {
+      transform: scale(1.05);
+    }
+
+    #gameover-screen {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: calc(var(--ad-top-height) + env(safe-area-inset-top) + 12px) 20px 20px;
+      background: rgba(4, 6, 16, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 85;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+      text-align: center;
+    }
+    .crash-title {
+      font-size: 50px;
+      font-weight: 900;
+      color: #ff0055;
+      text-shadow: 0 0 30px #ff0055;
+      letter-spacing: 6px;
+      margin-bottom: 10px;
+    }
+    .score-summary {
+      font-size: 19px;
+      color: #00f0ff;
+      margin-bottom: 24px;
+      letter-spacing: 2px;
+    }
+    .restart-btn {
+      padding: 11px 32px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #b0c4de;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 20px;
+      cursor: pointer;
+      letter-spacing: 1.5px;
+      transition: all 0.2s;
+    }
+    .restart-btn:hover {
+      border-color: #ff0055;
+      color: #ff0055;
+      background: rgba(255, 0, 85, 0.1);
+    }
+    .revive-btn {
+      padding: 15px 44px;
+      background: linear-gradient(45deg, #00f0ff, #00ff88);
+      border: none;
+      color: #020510;
+      font-size: 16px;
+      font-weight: 900;
+      border-radius: 28px;
+      cursor: pointer;
+      letter-spacing: 2px;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.7);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: pulseBtn 1.8s infinite;
+      transition: transform 0.15s;
+    }
+    .revive-btn:hover {
+      transform: scale(1.05);
+    }
+    .revive-sub {
+      font-size: 13px;
+      color: #8fa5c4;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { box-shadow: 0 0 20px rgba(0, 240, 255, 0.6); }
+      50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.9); }
+    }
+
+    /* Full-Screen Ad Overlays (Rewarded + 3-Crash Interstitial) */
+    #ad-overlay, #interstitial-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #02040a;
+      z-index: 120;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-family: inherit;
+    }
+    .ad-top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(14px + env(safe-area-inset-top)) 24px 14px;
+      box-sizing: border-box;
+      background: rgba(15, 20, 35, 0.95);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .ad-badge {
+      background: #ffaa00;
+      color: #000;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+    .ad-timer-badge {
+      font-size: 14px;
+      font-weight: 700;
+      color: #00f0ff;
+    }
+    .ad-body {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      box-sizing: border-box;
+      background: radial-gradient(circle at center, #152240 0%, #030612 100%);
+    }
+    .ad-brand-logo {
+      font-size: 50px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 25px #00f0ff);
+      animation: floatAd 2s ease-in-out infinite alternate;
+    }
+    @keyframes floatAd {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-8px); }
+    }
+    .ad-headline {
+      font-size: 26px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+    .ad-desc {
+      font-size: 15px;
+      color: #8fa5c4;
+      max-width: 440px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .ad-progress-wrap {
+      width: 80%;
+      max-width: 380px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .ad-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff00aa, #00f0ff);
+      transition: width 0.15s linear;
+    }
+    .ad-reward-note {
+      font-size: 13px;
+      color: #00ff88;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .ad-footer {
+      width: 100%;
+      padding: 16px 24px;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: flex-end;
+      background: rgba(15, 20, 35, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .ad-claim-btn {
+      display: none;
+      padding: 12px 30px;
+      background: linear-gradient(45deg, #00f0ff, #00ff88);
+      border: none;
+      color: #020510;
+      font-size: 15px;
+      font-weight: 900;
+      border-radius: 20px;
+      cursor: pointer;
+      letter-spacing: 1.5px;
+      box-shadow: 0 0 20px #00ff88;
+    }
+    .ad-close-btn {
+      display: none;
+      padding: 9px 20px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 18px;
+      cursor: pointer;
+      letter-spacing: 1px;
+    }
+    .ad-close-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Responsive Safe Layout (Phone Portrait & Landscape) */
+    @media (max-width: 780px) {
+      #hud {
+        padding: 8px 12px 84px;
+      }
+      .hud-card {
+        padding: 5px 9px;
+      }
+      .hud-title {
+        font-size: 8px;
+        letter-spacing: 1px;
+      }
+      .hud-val {
+        font-size: 16px;
+      }
+      .shield-container {
+        width: 72px;
+      }
+      .hud-actions {
+        gap: 6px;
+      }
+      .btn-hud {
+        padding: 5px 8px;
+        font-size: 9px;
+      }
+      .speedo-number {
+        font-size: 32px;
+      }
+      .nitro-wrap {
+        width: 112px;
+      }
+      .touch-btn {
+        width: 58px;
+        height: 58px;
+        font-size: 18px;
+      }
+      .touch-btn.nitro, .touch-btn.brake {
+        font-size: 11px;
+      }
+      #mobile-controls {
+        padding: 0 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+      }
+      .crash-title {
+        font-size: 32px;
+        letter-spacing: 3px;
+      }
+      .score-summary {
+        font-size: 15px;
+      }
+      .revive-btn {
+        padding: 12px 28px;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-height: 480px) {
+      :root {
+        --ad-top-height: 52px;
+      }
+      #hud {
+        padding: 6px 16px 74px;
+      }
+      .hud-card {
+        padding: 4px 10px;
+      }
+      .hud-val {
+        font-size: 16px;
+      }
+      .speedo-number {
+        font-size: 30px;
+      }
+      .gear-box {
+        font-size: 11px;
+      }
+      .touch-btn {
+        width: 52px;
+        height: 52px;
+        font-size: 16px;
+      }
+      .touch-btn.nitro, .touch-btn.brake {
+        font-size: 10px;
+      }
+      #mobile-controls {
+        bottom: 8px;
+      }
+    }
+
+    /* Offline Internet Gate Overlay */
+    #offline-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: rgba(4, 7, 20, 0.94);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .offline-card {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(160deg, rgba(16, 22, 48, 0.96), rgba(8, 12, 28, 0.98));
+      border: 2px solid #ff3b5c;
+      border-radius: 18px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 0 36px rgba(255, 59, 92, 0.35);
+    }
+    .offline-icon {
+      font-size: 46px;
+      margin-bottom: 12px;
+    }
+    .offline-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ff4d6d;
+      margin-bottom: 10px;
+    }
+    .offline-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .offline-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #040714;
+      background: linear-gradient(90deg, #00f0ff, #00ff9d);
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+    }
+    .offline-btn:active {
+      transform: scale(0.98);
+    }
+    .offline-status {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #94a3b8;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Error display box (shows errors immediately if any occur) -->
+  <div id="error-box" style="position:fixed;top:calc(var(--ad-top-height) + 10px);left:10px;background:rgba(255,0,0,0.9);color:white;z-index:999999;padding:12px;font-size:14px;border-radius:8px;display:none;max-width:90%;font-family:monospace;"></div>
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      const el = document.getElementById('error-box');
+      if (el) {
+        el.style.display = 'block';
+        el.innerText = 'ERROR: ' + msg + ' (line ' + line + ')\n' + (err ? err.stack : '');
+      }
+    };
+  </script>
+
+  <!-- Persistent Top Banner Ad Safe Zone (Never Overlaps HUD / Score) -->
+  <div id="top-banner-ad-slot"></div>
+
+  <div id="canvas-container"></div>
+
+  <!-- Loading Screen -->
+  <div id="loader-screen">
+    <div class="loader-title">UFO DRIVE MISSION</div>
+    <div class="loader-sub">Futuristic Aero Speedster 3D</div>
+    <div class="progress-bar-wrap">
+      <div id="progress-fill"></div>
+    </div>
+    <div id="loading-status">Optimizing 3D Highway Engine...</div>
+    <button id="start-btn">IGNITE ENGINE 🚗💨</button>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-card">
+        <div class="hud-title">DISTANCE</div>
+        <div class="hud-val" id="dist-val">0000 M</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-title">SCORE</div>
+        <div class="hud-val" id="score-val">0</div>
+      </div>
+      <div class="hud-card">
+        <div class="hud-title">SHIELD INTEGRITY</div>
+        <div class="shield-container">
+          <div id="shield-bar"></div>
+        </div>
+      </div>
+      <div class="hud-actions">
+        <button class="btn-hud" id="cam-btn">📷 CAM [C]</button>
+        <button class="btn-hud" id="mute-btn">🔊 SOUND</button>
+      </div>
+    </div>
+
+    <div id="floating-banner">+250 NEAR MISS!</div>
+
+    <div class="hud-bottom">
+      <div class="speedo-wrap">
+        <div class="nitro-wrap">
+          <div class="nitro-label">
+            <span>NITRO BOOST</span>
+            <span id="nitro-pct">100%</span>
+          </div>
+          <div class="nitro-track">
+            <div id="nitro-fill"></div>
+          </div>
+        </div>
+      </div>
+      <div class="speedo-wrap">
+        <div class="speedo-number" id="speed-val">0</div>
+        <div class="speedo-unit">KM / H</div>
+        <div class="gear-box" id="gear-val">GEAR 1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Touch Controls -->
+  <div id="mobile-controls">
+    <div class="touch-group">
+      <div class="touch-btn" id="btn-left">◀</div>
+      <div class="touch-btn" id="btn-right">▶</div>
+    </div>
+    <div class="touch-group">
+      <div class="touch-btn brake" id="btn-brake">BRAKE</div>
+      <div class="touch-btn nitro" id="btn-nitro">NITRO</div>
+      <div class="touch-btn" id="btn-gas">GAS ▲</div>
+    </div>
+  </div>
+
+  <!-- Offline Internet Gate Popup -->
+  <div id="offline-overlay">
+    <div class="offline-card">
+      <div class="offline-icon">📡</div>
+      <div class="offline-title">INTERNET OFF HAI</div>
+      <div class="offline-desc">Game khelne ke liye apna <b>Mobile Data</b> ya <b>Wi-Fi ON</b> karein. Offline mode me game nahi chalega.</div>
+      <button class="offline-btn" id="offline-retry-btn">RETRY CONNECTION</button>
+      <div class="offline-status" id="offline-status-text">Waiting for internet connection...</div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen with Rewarded Video Revive -->
+  <div id="gameover-screen">
+    <div class="crash-title">VEHICLE CRASHED</div>
+    <div class="score-summary" id="final-stats">Total Distance: 0m | Score: 0</div>
+    
+    <!-- High-Converting Rewarded Ad Revive Button -->
+    <button class="revive-btn" id="revive-btn">
+      <span style="font-size:22px;">🎬</span>
+      <span>WATCH AD TO CONTINUE</span>
+    </button>
+    <div class="revive-sub">Revive right here with 100% Shield & keep your current score!</div>
+
+    <!-- Give Up / Start From Zero -->
+    <button class="restart-btn" id="restart-btn">GIVE UP & RESTART FROM 0</button>
+  </div>
+
+  <!-- Three.js + GLTFLoader -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+  <script>
+    /* ==========================================================
+       GOOGLE ADMOB CONFIGURATION (PLAY STORE READY)
+       ----------------------------------------------------------
+       Testing ke liye abhi Google ke official TEST Ad Unit IDs
+       lage hue hain. Play Store pe Live publish karne se pehle:
+       1. Apne AdMob account se live IDs copy karein
+       2. IS_TESTING ko false karein
+       3. android/app/src/main/AndroidManifest.xml me bhi App ID badlein
+       ========================================================== */
+    const ADMOB_CONFIG = {
+      IS_TESTING: false, // Live Play Store AdMob IDs active
+      BANNER_AD_ID: 'ca-app-pub-7460079357342589/8513078395',       // Live Top Banner ID
+      INTERSTITIAL_AD_ID: 'ca-app-pub-7460079357342589/2502203810', // Live Interstitial ID (Every 3 Crashes on Restart)
+      REWARDED_AD_ID: 'ca-app-pub-7460079357342589/8854336669',     // Live Rewarded ID (Watch Ad to Continue)
+      CRASHES_PER_INTERSTITIAL: 3,
+      INTERSTITIAL_COOLDOWN_MS: 60000, // Min 60s gap between interstitials (AdMob policy safe)
+      MAX_REVIVES_PER_RUN: 1           // 1 Rewarded Revive per race (prevents ad farming)
+    };
+    /* ==========================================================
+       UFO DRIVE MISSION - 60 FPS ULTRA PERFORMANCE ENGINE
+       ========================================================== */
+
+    // Lightweight 4-Cylinder Car Engine Audio (Zero-Lag Throttled Updates)
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.subOsc = null;
+        this.cylOsc = null;
+        this.filter = null;
+        this.engineGain = null;
+        this.muted = false;
+        this.initialized = false;
+        this.lastGear = 1;
+        this._lastAudioUpdate = 0;
+      }
+      init() {
+        if (this.initialized) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+          const now = this.ctx.currentTime;
+
+          this.filter = this.ctx.createBiquadFilter();
+          this.filter.type = 'lowpass';
+          this.filter.frequency.setValueAtTime(130, now);
+          this.filter.Q.setValueAtTime(1.8, now);
+
+          this.engineGain = this.ctx.createGain();
+          this.engineGain.gain.setValueAtTime(0.05, now);
+
+          // 1. Deep engine block thump
+          this.subOsc = this.ctx.createOscillator();
+          this.subOsc.type = 'sine';
+          this.subOsc.frequency.setValueAtTime(26, now);
+          const subGain = this.ctx.createGain();
+          subGain.gain.setValueAtTime(0.75, now);
+
+          // 2. 4-cylinder firing pulse (warm triangle)
+          this.cylOsc = this.ctx.createOscillator();
+          this.cylOsc.type = 'triangle';
+          this.cylOsc.frequency.setValueAtTime(52, now);
+          const cylGain = this.ctx.createGain();
+          cylGain.gain.setValueAtTime(0.55, now);
+
+          this.subOsc.connect(subGain);
+          subGain.connect(this.filter);
+          this.cylOsc.connect(cylGain);
+          cylGain.connect(this.filter);
+
+          this.filter.connect(this.engineGain);
+          this.engineGain.connect(this.ctx.destination);
+
+          this.subOsc.start();
+          this.cylOsc.start();
+          this.initialized = true;
+        } catch(e) {}
+      }
+      updateEngine(speedKmH, isNitro) {
+        if (!this.initialized || this.muted) return;
+        const now = this.ctx.currentTime;
+        if (now - this._lastAudioUpdate < 0.05) return; // Throttle to 20Hz for zero lag
+        this._lastAudioUpdate = now;
+
+        let gear = 1;
+        let gearMin = 0, gearMax = 35;
+        if (speedKmH > 210) { gear = 6; gearMin = 200; gearMax = 290; }
+        else if (speedKmH > 160) { gear = 5; gearMin = 150; gearMax = 220; }
+        else if (speedKmH > 115) { gear = 4; gearMin = 105; gearMax = 170; }
+        else if (speedKmH > 70) { gear = 3; gearMin = 62; gearMax = 125; }
+        else if (speedKmH > 35) { gear = 2; gearMin = 28; gearMax = 80; }
+
+        const gearProgress = Math.max(0, Math.min(1, (speedKmH - gearMin) / (gearMax - gearMin)));
+        const rpmNorm = speedKmH < 2 ? 0 : (0.28 + gearProgress * 0.72);
+
+        const baseFreq = 24 + rpmNorm * 56 + (isNitro ? 10 : 0);
+        const cutoff = 120 + rpmNorm * 270 + (isNitro ? 100 : 0);
+        const masterVol = 0.05 + rpmNorm * 0.06 + (isNitro ? 0.02 : 0);
+
+        const lag = gear !== this.lastGear ? 0.12 : 0.06;
+        this.lastGear = gear;
+
+        this.subOsc.frequency.setTargetAtTime(baseFreq, now, lag);
+        this.cylOsc.frequency.setTargetAtTime(baseFreq * 2, now, lag);
+        this.filter.frequency.setTargetAtTime(cutoff, now, lag);
+        this.engineGain.gain.setTargetAtTime(masterVol, now, 0.08);
+      }
+      playCrash() {
+        if (!this.initialized || this.muted) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.5);
+        gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.5);
+      }
+      playNearMiss() {
+        if (!this.initialized || this.muted) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1200, this.ctx.currentTime + 0.25);
+        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.25);
+      }
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.engineGain && this.ctx) {
+          this.engineGain.gain.setValueAtTime(this.muted ? 0 : 0.025, this.ctx.currentTime);
+        }
+        return this.muted;
+      }
+      pauseForAd() {
+        if (this.ctx && this.ctx.state === 'running') {
+          this.ctx.suspend().catch(() => {});
+        }
+      }
+      resumeAfterAd() {
+        if (this.ctx && this.ctx.state === 'suspended' && !this.muted) {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // Scene & Objects
+    let scene, camera, renderer;
+    let playerCar = null;
+    let playerCarMesh = null;
+    let nitroFlames = [];
+    let roadSegments = [];
+    let trafficCars = [];
+    let trafficPrefabs = [];
+
+    // Highway Geometry Parameters (Clean, Straight, Seamless)
+    const ROAD_WIDTH = 24; // 4-lane wide highway
+    const SEGMENT_LENGTH = 80;
+    const SEGMENT_COUNT = 4;
+    const LANES = [-7.5, -3.75, 0, 3.75, 7.5]; // 5 dynamic lanes including center!
+    const ROAD_LIMIT_X = 10.5; // Guardrails
+
+    // Physics
+    let speed = 0;
+    let maxSpeed = 50; // ~180 km/h
+    let nitroMaxSpeed = 78; // ~280 km/h
+    let acceleration = 25;
+    let braking = 42;
+    let friction = 9;
+    let playerX = 0; // Start directly in center lane
+    let steerSpeed = 13.2;
+    let steerVel = 0;
+    let carRoll = 0;
+    let hoverTime = 0;
+
+    let nitroFuel = 100;
+    let isNitro = false;
+    let shield = 100;
+    let score = 0;
+    let distance = 0;
+    let gameOver = false;
+    let gameStarted = false;
+    let isInvulnerable = false;
+
+    // Cameras
+    let cameraMode = 0;
+    const cameraOffsets = [
+      { pos: new THREE.Vector3(0, 3.4, 8.2), look: new THREE.Vector3(0, 1.2, -10) },
+      { pos: new THREE.Vector3(0, 1.5, 0.5), look: new THREE.Vector3(0, 1.1, -25) },
+      { pos: new THREE.Vector3(0, 9.5, 15.0), look: new THREE.Vector3(0, 1.0, -10) }
+    ];
+
+    const keys = { forward: false, backward: false, left: false, right: false, nitro: false };
+
+    function init() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x060918);
+      scene.fog = new THREE.FogExp2(0x060918, 0.0075);
+
+      camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 280);
+      camera.position.set(0, 3.5, 8);
+
+      const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 900;
+      renderer = new THREE.WebGLRenderer({ antialias: !isMobileDevice, powerPreference: "high-performance" });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(isMobileDevice ? Math.min(window.devicePixelRatio, 1.0) : Math.min(window.devicePixelRatio, 1.25));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container.appendChild(renderer.domElement);
+
+      setupLighting();
+      setupSkyAndHorizon();
+      buildSeamlessHighway();
+      setupInputListeners();
+
+      window.addEventListener('resize', onWindowResize);
+      loadAssets();
+    }
+
+    function setupLighting() {
+      // Natural Ambient
+      const ambient = new THREE.AmbientLight(0xd0e0ff, 1.1);
+      scene.add(ambient);
+
+      // Main Sunset / Moonlight
+      const sun = new THREE.DirectionalLight(0xffeedd, 2.2);
+      sun.position.set(25, 45, -35);
+      scene.add(sun);
+
+      // Asphalt & Sky contrast
+      const hemi = new THREE.HemisphereLight(0x406090, 0x141822, 1.0);
+      scene.add(hemi);
+    }
+
+    function setupSkyAndHorizon() {
+      // Deep Space Sky with Twinkling Stars (Lightweight)
+      const starCount = 200;
+      const starGeo = new THREE.BufferGeometry();
+      const starPos = [];
+      for (let i = 0; i < starCount; i++) {
+        const u = Math.random();
+        const v = Math.random();
+        const theta = u * 2.0 * Math.PI;
+        const phi = Math.acos(2.0 * v - 1.0);
+        const r = 380;
+        const x = r * Math.sin(phi) * Math.cos(theta);
+        const y = Math.abs(r * Math.sin(phi) * Math.sin(theta));
+        const z = r * Math.cos(phi);
+        starPos.push(x, y, z);
+      }
+      starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, transparent: true, opacity: 0.85 });
+      scene.add(new THREE.Points(starGeo, starMat));
+
+      // Distant Horizon Silhouette (far in the deep background behind the 3D city)
+      const cityGroup = new THREE.Group();
+      const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+      const bldgMat = new THREE.MeshBasicMaterial({ color: 0x070c1a });
+
+      for (let i = 0; i < 16; i++) {
+        const side = (i % 2 === 0 ? 1 : -1);
+        const x = side * (85 + Math.random() * 80);
+        const z = -250 + Math.random() * 450;
+        const w = 25 + Math.random() * 40;
+        const h = 50 + Math.random() * 120;
+        const d = 25 + Math.random() * 40;
+
+        const bldg = new THREE.Mesh(boxGeo, bldgMat);
+        bldg.position.set(x, h / 2 - 2, z);
+        bldg.scale.set(w, h, d);
+        cityGroup.add(bldg);
+      }
+      scene.add(cityGroup);
+    }
+
+    // High-Performance Procedural Procedural Endless Highway (100% Solid & Straight)
+    function buildSeamlessHighway() {
+      // Asphalt Texture Generator (Real dark asphalt with fine grain)
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#1c1f28';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Noise grain
+      for (let i = 0; i < 20000; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 512;
+        const c = Math.floor(20 + Math.random() * 22);
+        ctx.fillStyle = `rgb(${c},${c},${c})`;
+        ctx.fillRect(x, y, 1, 1);
+      }
+      const asphaltTex = new THREE.CanvasTexture(canvas);
+      asphaltTex.wrapS = THREE.RepeatWrapping;
+      asphaltTex.wrapT = THREE.RepeatWrapping;
+      asphaltTex.repeat.set(2, 8);
+
+      const roadMat = new THREE.MeshStandardMaterial({
+        map: asphaltTex,
+        roughness: 0.45,
+        metalness: 0.35
+      });
+
+      const roadGeo = new THREE.PlaneGeometry(ROAD_WIDTH, SEGMENT_LENGTH);
+      roadGeo.rotateX(-Math.PI / 2);
+
+      const railGeo = new THREE.BoxGeometry(0.5, 0.9, SEGMENT_LENGTH);
+      const railMat = new THREE.MeshStandardMaterial({
+        color: 0x00f0ff,
+        emissive: 0x004455,
+        roughness: 0.3,
+        metalness: 0.8
+      });
+
+      const lineMatWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const lineMatYellow = new THREE.MeshBasicMaterial({ color: 0xffbb00 });
+
+      for (let i = 0; i < SEGMENT_COUNT; i++) {
+        const seg = new THREE.Group();
+
+        // Main Road Surface
+        const road = new THREE.Mesh(roadGeo, roadMat);
+        seg.add(road);
+
+        // Solid Yellow Edge Lines
+        const yellowLeft = new THREE.Mesh(new THREE.PlaneGeometry(0.22, SEGMENT_LENGTH), lineMatYellow);
+        yellowLeft.rotateX(-Math.PI / 2);
+        yellowLeft.position.set(-ROAD_LIMIT_X + 0.2, 0.02, 0);
+        seg.add(yellowLeft);
+
+        const yellowRight = new THREE.Mesh(new THREE.PlaneGeometry(0.22, SEGMENT_LENGTH), lineMatYellow);
+        yellowRight.rotateX(-Math.PI / 2);
+        yellowRight.position.set(ROAD_LIMIT_X - 0.2, 0.02, 0);
+        seg.add(yellowRight);
+
+        // Dashed White Lane Markings between all 5 lanes
+        [-5.625, -1.875, 1.875, 5.625].forEach(lx => {
+          for (let d = -SEGMENT_LENGTH / 2 + 3; d < SEGMENT_LENGTH / 2; d += 8) {
+            const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 4), lineMatWhite);
+            dash.rotateX(-Math.PI / 2);
+            dash.position.set(lx, 0.02, d);
+            seg.add(dash);
+          }
+        });
+
+        // Glowing Guardrails
+        const railLeft = new THREE.Mesh(railGeo, railMat);
+        railLeft.position.set(-ROAD_LIMIT_X, 0.45, 0);
+        seg.add(railLeft);
+
+        const railRight = new THREE.Mesh(railGeo, railMat);
+        railRight.position.set(ROAD_LIMIT_X, 0.45, 0);
+        seg.add(railRight);
+
+        // City Sidewalk & Pavement Base for Buildings
+        const sidewalkGeo = new THREE.PlaneGeometry(55, SEGMENT_LENGTH);
+        sidewalkGeo.rotateX(-Math.PI / 2);
+        const sidewalkMat = new THREE.MeshStandardMaterial({
+          color: 0x141822,
+          roughness: 0.85,
+          metalness: 0.15
+        });
+
+        const groundLeft = new THREE.Mesh(sidewalkGeo, sidewalkMat);
+        groundLeft.position.set(-39.5, -0.04, 0);
+        seg.add(groundLeft);
+
+        const groundRight = new THREE.Mesh(sidewalkGeo, sidewalkMat);
+        groundRight.position.set(39.5, -0.04, 0);
+        seg.add(groundRight);
+
+        // Highway Overhead Streetlamp Gantry
+        const gantry = createHighwayGantry();
+        gantry.position.set(0, 0, 0);
+        seg.add(gantry);
+
+        seg.position.set(0, 0, -i * SEGMENT_LENGTH);
+        scene.add(seg);
+        roadSegments.push(seg);
+      }
+    }
+
+    function createHighwayGantry() {
+      const gantryGroup = new THREE.Group();
+      const metalMat = new THREE.MeshStandardMaterial({ color: 0x1f2638, metalness: 0.8, roughness: 0.4 });
+      const lightMat = new THREE.MeshBasicMaterial({ color: 0xffeedd });
+
+      // Left & Right Pillars
+      const pillarGeo = new THREE.CylinderGeometry(0.25, 0.25, 8.5);
+      const pLeft = new THREE.Mesh(pillarGeo, metalMat);
+      pLeft.position.set(-ROAD_LIMIT_X - 1.2, 4.25, 0);
+      gantryGroup.add(pLeft);
+
+      const pRight = new THREE.Mesh(pillarGeo, metalMat);
+      pRight.position.set(ROAD_LIMIT_X + 1.2, 4.25, 0);
+      gantryGroup.add(pRight);
+
+      // Overhead Crossbar
+      const barGeo = new THREE.BoxGeometry(ROAD_WIDTH + 3, 0.4, 0.4);
+      const bar = new THREE.Mesh(barGeo, metalMat);
+      bar.position.set(0, 8.2, 0);
+      gantryGroup.add(bar);
+
+      // Overhead Lights
+      LANES.forEach(lx => {
+        const lightFixture = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.15, 0.6), lightMat);
+        lightFixture.position.set(lx, 8.0, 0);
+        gantryGroup.add(lightFixture);
+      });
+
+      return gantryGroup;
+    }
+
+    function createCarLights(car) {
+      // Lightweight: skip dynamic SpotLight/PointLight shaders on mobile for 90 FPS
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 900) return;
+      const leftSpot = new THREE.SpotLight(0xd4f4ff, 2.5, 40, Math.PI / 8, 0.35, 1.2);
+      leftSpot.position.set(-0.9, 0.8, -2.4);
+      leftSpot.target.position.set(-0.9, 0.1, -25);
+      car.add(leftSpot);
+      car.add(leftSpot.target);
+
+      const rightSpot = new THREE.SpotLight(0xd4f4ff, 2.5, 40, Math.PI / 8, 0.35, 1.2);
+      rightSpot.position.set(0.9, 0.8, -2.4);
+      rightSpot.target.position.set(0.9, 0.1, -25);
+      car.add(rightSpot);
+      car.add(rightSpot.target);
+    }
+
+    function createNitroFlames(car) {
+      const flameGeo = new THREE.ConeGeometry(0.2, 1.5, 10);
+      flameGeo.rotateX(Math.PI / 2);
+      const flameMat = new THREE.MeshBasicMaterial({
+        color: 0x00f0ff,
+        transparent: true,
+        opacity: 0.0
+      });
+
+      const flameLeft = new THREE.Mesh(flameGeo, flameMat);
+      flameLeft.position.set(-0.65, 0.65, 2.7);
+      car.add(flameLeft);
+
+      const flameRight = new THREE.Mesh(flameGeo, flameMat.clone());
+      flameRight.position.set(0.65, 0.65, 2.7);
+      car.add(flameRight);
+
+      nitroFlames = [flameLeft, flameRight];
+    }
+
+    function createFallbackCar() {
+      const carGroup = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 0.7, 4.8),
+        new THREE.MeshStandardMaterial({ color: 0x111b2b, metalness: 0.9, roughness: 0.15 })
+      );
+      body.position.y = 0.55;
+      carGroup.add(body);
+      playerCar = carGroup;
+      playerCar.position.set(playerX, 0, 0);
+      createCarLights(playerCar);
+      createNitroFlames(playerCar);
+      scene.add(playerCar);
+    }
+
+    // Bulletproof Asset Loading with Three.js LoadingManager
+    function loadAssets() {
+      const manager = new THREE.LoadingManager();
+
+      manager.onProgress = function(url, itemsLoaded, itemsTotal) {
+        const pct = Math.floor((itemsLoaded / itemsTotal) * 100);
+        document.getElementById('progress-fill').style.width = Math.max(pct, 20) + '%';
+        document.getElementById('loading-status').innerText = `Loading 3D Cars... ${pct}%`;
+      };
+
+      manager.onLoad = function() {
+        document.getElementById('progress-fill').style.width = '100%';
+        document.getElementById('loading-status').innerText = 'All 3D Cars Ready! Click Ignite!';
+        document.getElementById('start-btn').style.display = 'block';
+      };
+
+      manager.onError = function(url) {
+        console.warn('Error loading asset:', url);
+        // Never freeze the user: always show start button
+        document.getElementById('start-btn').style.display = 'block';
+      };
+
+      // Guaranteed Safety Timeout: Never let user get stuck on loading screen
+      setTimeout(() => {
+        document.getElementById('progress-fill').style.width = '100%';
+        document.getElementById('loading-status').innerText = 'Ready to Race!';
+        document.getElementById('start-btn').style.display = 'block';
+      }, 3000);
+
+      const loader = new THREE.GLTFLoader(manager);
+
+      // Create instant fallback car so scene is never empty
+      createFallbackCar();
+      buildFallbackFleet();
+
+      // 1. Load Player Car: 50s_futuristic_car_-_packard_hawk.glb
+      loader.load('50s_futuristic_car_-_packard_hawk.glb', (gltf) => {
+        try {
+          const loadedMesh = gltf.scene;
+          const box = new THREE.Box3().setFromObject(loadedMesh);
+          const center = box.getCenter(new THREE.Vector3());
+          const maxDim = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+          const carScale = 4.8 / maxDim;
+
+          // Clean up fallback car
+          if (playerCar) scene.remove(playerCar);
+
+          playerCar = new THREE.Group();
+          loadedMesh.scale.set(carScale, carScale, carScale);
+          loadedMesh.position.set(-center.x * carScale, -box.min.y * carScale + 0.12, -center.z * carScale);
+          playerCar.add(loadedMesh);
+
+          playerCar.rotation.y = Math.PI;
+          playerCar.position.set(playerX, 0, 0);
+
+          createCarLights(playerCar);
+          createNitroFlames(playerCar);
+          scene.add(playerCar);
+        } catch(e) {
+          console.error("Packard Hawk setup error:", e);
+        }
+      }, undefined, (err) => {
+        console.warn("Failed loading Packard Hawk, using fallback:", err);
+      });
+
+      // 2. Load Traffic Pack: generic_passenger_car_pack.glb (Real Passenger Cars Fleet)
+      loader.load('generic_passenger_car_pack.glb', (gltf) => {
+        try {
+          const packScene = gltf.scene;
+          packScene.updateMatrixWorld(true);
+
+          let rootNode = null;
+          packScene.traverse(obj => {
+            if (obj.name === 'RootNode') rootNode = obj;
+          });
+          if (!rootNode) rootNode = packScene;
+
+          // Clear any fallback fleet
+          trafficPrefabs.length = 0;
+
+          // Extract all 10 real passenger car models (5 consecutive nodes each in RootNode)
+          const carCount = Math.floor(rootNode.children.length / 5);
+          for (let i = 0; i < carCount && i < 10; i++) {
+            const carParts = rootNode.children.slice(i * 5, i * 5 + 5);
+
+            let bodyPart = null;
+            const wheelParts = [];
+            carParts.forEach(part => {
+              if (part.name && (part.name.includes('Body') || part.name.includes('body'))) {
+                bodyPart = part;
+              } else {
+                wheelParts.push(part);
+              }
+            });
+
+            if (!bodyPart || wheelParts.length < 4) continue;
+
+            // Assembly group with parts positioned by decomposed world matrix
+            const carAssembly = new THREE.Group();
+
+            const bodyClone = bodyPart.clone(true);
+            bodyPart.matrixWorld.decompose(bodyClone.position, bodyClone.quaternion, bodyClone.scale);
+            carAssembly.add(bodyClone);
+
+            const wheelPositions = [];
+            wheelParts.forEach(wPart => {
+              const wClone = wPart.clone(true);
+              wPart.matrixWorld.decompose(wClone.position, wClone.quaternion, wClone.scale);
+              carAssembly.add(wClone);
+              wheelPositions.push(new THREE.Vector2(wClone.position.x, wClone.position.z));
+            });
+
+            // Find axle pairs among the 4 wheels
+            const pairs = [];
+            for (let a = 0; a < 4; a++) {
+              for (let b = a + 1; b < 4; b++) {
+                pairs.push({ a, b, d: wheelPositions[a].distanceTo(wheelPositions[b]) });
+              }
+            }
+            pairs.sort((p1, p2) => p1.d - p2.d);
+            const axle1 = pairs[0];
+            let axle2 = null;
+            for (let k = 1; k < pairs.length; k++) {
+              if (pairs[k].a !== axle1.a && pairs[k].a !== axle1.b && pairs[k].b !== axle1.a && pairs[k].b !== axle1.b) {
+                axle2 = pairs[k];
+                break;
+              }
+            }
+            if (!axle2) continue;
+
+            const mid1 = new THREE.Vector2().addVectors(wheelPositions[axle1.a], wheelPositions[axle1.b]).multiplyScalar(0.5);
+            const mid2 = new THREE.Vector2().addVectors(wheelPositions[axle2.a], wheelPositions[axle2.b]).multiplyScalar(0.5);
+
+            // In generic_passenger_car_pack, local [0, 1, 0] of the body points towards the REAR
+            // for all cars except Coupe Body, which has its mesh oriented opposite (-Y = rear).
+            const elements = bodyPart.matrixWorld.elements;
+            const bName = (bodyPart.name || '').toLowerCase();
+            const flipRear = bName.includes('coupe');
+            const rearDir = new THREE.Vector2(
+              flipRear ? -elements[4] : elements[4],
+              flipRear ? -elements[6] : elements[6]
+            );
+
+            const v12 = new THREE.Vector2().subVectors(mid2, mid1);
+            const dot = v12.dot(rearDir);
+
+            const frontMid = dot > 0 ? mid1 : mid2;
+            const rearMid = dot > 0 ? mid2 : mid1;
+
+            // Forward vector: from rear towards front
+            const fwd = new THREE.Vector2().subVectors(frontMid, rearMid);
+            // Current heading in XZ plane (relative to +Z)
+            const currentHeading = Math.atan2(fwd.x, fwd.y);
+            // Rotate so car faces along -Z (driving forward down the highway)
+            const rotY = Math.PI - currentHeading;
+
+            // Measure bounds of the assembled car
+            const box = new THREE.Box3().setFromObject(carAssembly);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+
+            // Target passenger car length ~4.6 meters
+            const maxDim = Math.max(size.x, size.z);
+            const carScale = 4.6 / maxDim;
+
+            const carGroup = new THREE.Group();
+            const carPivot = new THREE.Group();
+
+            // Center car at origin, ground tires at Y = 0
+            carAssembly.position.set(-center.x, -box.min.y, -center.z);
+            carPivot.add(carAssembly);
+
+            carPivot.rotation.y = rotY;
+            carPivot.scale.set(carScale, carScale, carScale);
+            carGroup.add(carPivot);
+
+            trafficPrefabs.push(carGroup);
+          }
+
+          console.log(`Loaded ${trafficPrefabs.length} real 3D models into traffic.`);
+
+          // IMMEDIATELY populate traffic with the real 3D models!
+          initVisibleTraffic();
+        } catch(e) {
+          console.error("Traffic pack parsing error:", e);
+        }
+      }, undefined, (err) => {
+        console.warn("Failed loading traffic pack:", err);
+      });
+
+      // 3. Load City Buildings: buildings.glb
+      loader.load('buildings.glb', (gltf) => {
+        try {
+          const bScene = gltf.scene;
+          let rootNode = null;
+          bScene.traverse(obj => {
+            if (obj.name === 'RootNode') rootNode = obj;
+          });
+          if (!rootNode) rootNode = bScene;
+
+          const buildingPrefabs = [];
+
+          rootNode.children.forEach(child => {
+            if (!child.children || child.children.length === 0) return;
+
+            const buildingMeshGroup = new THREE.Group();
+            child.children.forEach(meshObj => {
+              const mClone = meshObj.clone(true);
+              buildingMeshGroup.add(mClone);
+            });
+
+            // Local bounding box
+            const box = new THREE.Box3().setFromObject(buildingMeshGroup);
+            const center = box.getCenter(new THREE.Vector3());
+
+            // Center building in local space and set ground at bottom (box.min.z)
+            buildingMeshGroup.position.set(-center.x, -center.y, -box.min.z);
+
+            // Container to convert local Z-up to Three.js Y-up
+            const uprightGroup = new THREE.Group();
+            uprightGroup.rotation.x = -Math.PI / 2;
+            uprightGroup.add(buildingMeshGroup);
+
+            buildingPrefabs.push(uprightGroup);
+          });
+
+          console.log(`Loaded ${buildingPrefabs.length} city building prefabs from buildings.glb`);
+
+          if (buildingPrefabs.length > 0) {
+            populateHighwayBuildings(buildingPrefabs);
+          }
+        } catch(e) {
+          console.error("Buildings loading error:", e);
+        }
+      }, undefined, (err) => {
+        console.warn("Failed loading buildings.glb:", err);
+      });
+    }
+
+    // Populate City Buildings along both sides of the highway (Lightweight: 2 per side per segment)
+    function populateHighwayBuildings(prefabs) {
+      if (!prefabs || prefabs.length === 0) return;
+
+      const zOffsets = [-22, 22];
+
+      roadSegments.forEach((seg, segIdx) => {
+        zOffsets.forEach((zOff, zIdx) => {
+          const prefabL = prefabs[(segIdx * 2 + zIdx) % prefabs.length];
+          const bLeft = prefabL.clone(true);
+          const cLeft = new THREE.Group();
+          cLeft.add(bLeft);
+          cLeft.rotation.y = Math.PI / 2;
+          cLeft.position.set(-23, 0, zOff);
+          cLeft.updateMatrixWorld(true);
+          cLeft.traverse(o => { o.matrixAutoUpdate = false; });
+          seg.add(cLeft);
+
+          const prefabR = prefabs[(segIdx * 2 + zIdx + 4) % prefabs.length];
+          const bRight = prefabR.clone(true);
+          const cRight = new THREE.Group();
+          cRight.add(bRight);
+          cRight.rotation.y = -Math.PI / 2;
+          cRight.position.set(23, 0, zOff);
+          cRight.updateMatrixWorld(true);
+          cRight.traverse(o => { o.matrixAutoUpdate = false; });
+          seg.add(cRight);
+        });
+      });
+    }
+
+    function createRealisticCarMesh(colorHex) {
+      const car = new THREE.Group();
+
+      // Main Aerodynamic Chassis Body
+      const bodyGeo = new THREE.BoxGeometry(2.1, 0.65, 4.4);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.8, roughness: 0.25 });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = 0.55;
+      car.add(body);
+
+      // Cabin / Roof / Tinted Glass Canopy
+      const cabinGeo = new THREE.BoxGeometry(1.65, 0.55, 2.2);
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x050a12, metalness: 0.95, roughness: 0.05 });
+      const cabin = new THREE.Mesh(cabinGeo, cabinMat);
+      cabin.position.set(0, 1.05, -0.2);
+      car.add(cabin);
+
+      // 4 Real Rubber Wheels with Chrome Rims
+      const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 16);
+      wheelGeo.rotateZ(Math.PI / 2);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 0.9, roughness: 0.2 });
+
+      [[-1.08, -1.3], [1.08, -1.3], [-1.08, 1.3], [1.08, 1.3]].forEach(([wx, wz]) => {
+        const wGroup = new THREE.Group();
+        const tire = new THREE.Mesh(wheelGeo, wheelMat);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.3, 12), rimMat);
+        rim.rotateZ(Math.PI / 2);
+        wGroup.add(tire);
+        wGroup.add(rim);
+        wGroup.position.set(wx, 0.38, wz);
+        car.add(wGroup);
+      });
+
+      // Front Headlights
+      const lightGeo = new THREE.BoxGeometry(0.4, 0.15, 0.1);
+      const lightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const lLeft = new THREE.Mesh(lightGeo, lightMat);
+      lLeft.position.set(-0.75, 0.6, -2.25);
+      const lRight = new THREE.Mesh(lightGeo, lightMat);
+      lRight.position.set(0.75, 0.6, -2.25);
+      car.add(lLeft);
+      car.add(lRight);
+
+      // Rear Taillights
+      const tailGeo = new THREE.BoxGeometry(0.5, 0.12, 0.1);
+      const tailMat = new THREE.MeshBasicMaterial({ color: 0xff0022 });
+      const tLeft = new THREE.Mesh(tailGeo, tailMat);
+      tLeft.position.set(-0.75, 0.65, 2.25);
+      const tRight = new THREE.Mesh(tailGeo, tailMat);
+      tRight.position.set(0.75, 0.65, 2.25);
+      car.add(tLeft);
+      car.add(tRight);
+
+      car.rotation.y = Math.PI; // Face forward along -Z
+      return car;
+    }
+
+    function buildFallbackFleet() {
+      // Traffic is populated directly with the real 3D models from generic_passenger_car_pack.glb.
+      // Procedural boxes and fallback shapes are completely disabled.
+    }
+
+    // Populate initial traffic cars directly in front of the player
+    function initVisibleTraffic() {
+      if (trafficPrefabs.length === 0) return;
+      // Clear existing
+      trafficCars.forEach(c => scene.remove(c));
+      trafficCars = [];
+
+      // Synchronized cruising speed so rows never drift into each other
+      const CRUISE_SPEED = 13.5;
+
+      // Staggered rows: every row has 2 cars max and at least 3 completely open ways!
+      const initialPlacements = [
+        // Row 1 (dist 32m): Lanes -7.5, 0, 7.5 are wide open
+        { lane: -3.75, dist: 32 },
+        { lane: 3.75,  dist: 32 },
+
+        // Row 2 (dist 68m): Lanes -3.75, 3.75, 7.5 are wide open
+        { lane: -7.5,  dist: 68 },
+        { lane: 0,     dist: 68 },
+
+        // Row 3 (dist 104m): Lanes -7.5, -3.75, 3.75 are wide open
+        { lane: 0,     dist: 104 },
+        { lane: 7.5,   dist: 104 },
+
+        // Row 4 (dist 140m): Lanes -7.5, 0, 3.75 are wide open
+        { lane: -3.75, dist: 140 },
+        { lane: 7.5,   dist: 140 },
+
+        // Row 5 (dist 176m): Lanes -3.75, 0, 7.5 are wide open
+        { lane: -7.5,  dist: 176 },
+        { lane: 3.75,  dist: 176 },
+
+        // Row 6 (dist 212m): Lanes -7.5, 3.75, 7.5 are wide open
+        { lane: -3.75, dist: 212 },
+        { lane: 0,     dist: 212 }
+      ];
+
+      initialPlacements.forEach(cfg => {
+        const prefab = trafficPrefabs[Math.floor(Math.random() * trafficPrefabs.length)];
+        const car = prefab.clone(true);
+        car.position.set(cfg.lane, 0, -cfg.dist);
+        car.rotation.y = 0; // Forward down highway (-Z) with taillights facing player
+        car.userData = {
+          speed: CRUISE_SPEED,
+          lane: cfg.lane,
+          passed: false
+        };
+        scene.add(car);
+        trafficCars.push(car);
+      });
+    }
+
+    function spawnTraffic() {
+      if (trafficPrefabs.length === 0 || gameOver || !playerCar) return;
+      if (trafficCars.length >= 14) return;
+
+      const prefab = trafficPrefabs[Math.floor(Math.random() * trafficPrefabs.length)];
+      const car = prefab.clone(true);
+
+      // Select lane with fewest cars ahead to keep all lanes populated
+      let chosenLane = LANES[0];
+      let minCount = 999;
+      const shuffled = [...LANES].sort(() => Math.random() - 0.5);
+      shuffled.forEach(lane => {
+        const count = trafficCars.filter(c => c.userData.lane === lane && c.position.z < playerCar.position.z).length;
+        if (count < minCount) {
+          minCount = count;
+          chosenLane = lane;
+        }
+      });
+
+      const spawnZ = playerCar.position.z - (70 + Math.random() * 65);
+
+      // Check which lanes are already occupied in this Z-slice (+/- 14m)
+      const occupiedInRow = new Set();
+      trafficCars.forEach(c => {
+        if (Math.abs(c.position.z - spawnZ) < 14) {
+          occupiedInRow.add(c.userData.lane);
+        }
+      });
+
+      // 1. Chosen lane cannot already have a car in this row
+      if (occupiedInRow.has(chosenLane)) return;
+
+      // 2. Strict Rule: A row can NEVER have all lanes filled!
+      // At least 2 lanes must always remain completely open and passable!
+      if (occupiedInRow.size >= 3) return;
+
+      const CRUISE_SPEED = 13.5;
+
+      car.position.set(chosenLane, 0, spawnZ);
+      car.rotation.y = 0; // Forward down highway (-Z) with taillights facing player
+      car.userData = {
+        speed: CRUISE_SPEED,
+        lane: chosenLane,
+        passed: false
+      };
+
+      scene.add(car);
+      trafficCars.push(car);
+    }
+
+    // Input Listeners
+    function setupInputListeners() {
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        sound.init();
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.forward = true;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.backward = true;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+        if (e.key === ' ' || e.key === 'Shift') keys.nitro = true;
+        if (e.key === 'c' || e.key === 'C') cycleCamera();
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.forward = false;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.backward = false;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        if (e.key === ' ' || e.key === 'Shift') keys.nitro = false;
+      });
+
+      function bindTouch(id, keyName) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const press = (e) => {
+          if (e && e.cancelable) e.preventDefault();
+          sound.init();
+          keys[keyName] = true;
+        };
+        const release = (e) => {
+          if (e && e.cancelable) e.preventDefault();
+          keys[keyName] = false;
+        };
+        el.addEventListener('touchstart', press, { passive: false });
+        el.addEventListener('touchend', release, { passive: false });
+        el.addEventListener('touchcancel', release, { passive: false });
+        el.addEventListener('mousedown', press);
+        el.addEventListener('mouseup', release);
+        el.addEventListener('mouseleave', release);
+      }
+
+      bindTouch('btn-left', 'left');
+      bindTouch('btn-right', 'right');
+      bindTouch('btn-gas', 'forward');
+      bindTouch('btn-brake', 'backward');
+      bindTouch('btn-nitro', 'nitro');
+
+      document.getElementById('cam-btn').addEventListener('click', () => {
+        sound.init();
+        cycleCamera();
+      });
+
+      document.getElementById('mute-btn').addEventListener('click', () => {
+        const isMuted = sound.toggleMute();
+        document.getElementById('mute-btn').innerText = isMuted ? '🔇 MUTED' : '🔊 SOUND';
+      });
+
+      document.getElementById('start-btn').addEventListener('click', () => {
+        if (!navigator.onLine) {
+          syncOnlineStatus();
+          return;
+        }
+        sound.init();
+        document.getElementById('loader-screen').style.opacity = '0';
+        setTimeout(() => {
+          document.getElementById('loader-screen').style.display = 'none';
+        }, 400);
+        gameStarted = true;
+        initVisibleTraffic();
+      });
+
+      document.getElementById('restart-btn').addEventListener('click', restartGame);
+      document.getElementById('revive-btn').addEventListener('click', startRewardedAdFlow);
+    }
+
+    function cycleCamera() {
+      cameraMode = (cameraMode + 1) % cameraOffsets.length;
+    }
+
+    function showBanner(text) {
+      const banner = document.getElementById('floating-banner');
+      banner.innerText = text;
+      banner.classList.add('show');
+      setTimeout(() => {
+        banner.classList.remove('show');
+      }, 1000);
+    }
+
+    // Main Game Loop (60 FPS Locked)
+    let clock = new THREE.Clock();
+    let trafficTimer = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.05);
+
+      if (gameStarted && !gameOver && !isOffline && playerCar) {
+        updatePhysics(delta);
+        updateTraffic(delta);
+        updateHighway();
+        updateHUD();
+      }
+
+      updateCamera(delta);
+      renderer.render(scene, camera);
+    }
+
+    function updatePhysics(delta) {
+      isNitro = keys.nitro && nitroFuel > 5 && keys.forward;
+      const currentMaxSpeed = isNitro ? nitroMaxSpeed : maxSpeed;
+
+      // Acceleration & Braking
+      if (keys.forward) {
+        const accel = isNitro ? acceleration * 1.85 : acceleration;
+        speed += accel * delta;
+        if (speed > currentMaxSpeed) speed = currentMaxSpeed;
+      } else if (keys.backward) {
+        speed -= braking * delta;
+        if (speed < -8) speed = -8;
+      } else {
+        if (speed > 0) {
+          speed -= friction * delta;
+          if (speed < 0) speed = 0;
+        } else if (speed < 0) {
+          speed += friction * delta;
+          if (speed > 0) speed = 0;
+        }
+      }
+
+      // Nitro Fuel
+      if (isNitro) {
+        nitroFuel = Math.max(nitroFuel - 26 * delta, 0);
+      } else {
+        nitroFuel = Math.min(nitroFuel + 14 * delta, 100);
+      }
+
+      // Nitro Flames
+      nitroFlames.forEach(flame => {
+        if (isNitro) {
+          flame.material.opacity = 0.95;
+          flame.scale.z = 1.0 + Math.random() * 0.9;
+        } else {
+          flame.material.opacity = 0.0;
+        }
+      });
+
+      // Smooth Frame-Rate Independent Steering
+      const speedRatio = Math.min(Math.abs(speed) / maxSpeed, 1.0);
+      const effectiveSteer = steerSpeed * (0.4 + 0.6 * speedRatio);
+      let targetSteerVel = 0;
+      let targetRoll = 0;
+
+      if (keys.left) {
+        targetSteerVel = -effectiveSteer;
+        targetRoll = 0.08;
+      } else if (keys.right) {
+        targetSteerVel = effectiveSteer;
+        targetRoll = -0.08;
+      }
+
+      const steerSmooth = 1 - Math.exp(-14 * delta);
+      const rollSmooth = 1 - Math.exp(-10 * delta);
+      steerVel = THREE.MathUtils.lerp(steerVel, targetSteerVel, steerSmooth);
+      carRoll = THREE.MathUtils.lerp(carRoll, targetRoll, rollSmooth);
+      playerX += steerVel * delta;
+
+      // Guardrail Boundaries
+      if (playerX < -ROAD_LIMIT_X + 1.2) {
+        playerX = -ROAD_LIMIT_X + 1.2;
+        steerVel = 0;
+        speed *= 0.88;
+      }
+      if (playerX > ROAD_LIMIT_X - 1.2) {
+        playerX = ROAD_LIMIT_X - 1.2;
+        steerVel = 0;
+        speed *= 0.88;
+      }
+
+      // Hover suspension bobbing (Realistic 50s hovercar feel)
+      hoverTime += delta * 6;
+      const hoverY = 0.08 + Math.sin(hoverTime) * 0.03;
+
+      playerCar.position.z -= speed * delta;
+      playerCar.position.x = playerX;
+      playerCar.position.y = hoverY;
+      playerCar.rotation.z = carRoll;
+      playerCar.rotation.y = Math.PI + (carRoll * 0.35);
+
+      distance += (speed * delta);
+      score += Math.floor((speed * 0.1) * (isNitro ? 2.5 : 1.0));
+
+      const speedKmH = Math.round(Math.abs(speed) * 3.6);
+      sound.updateEngine(speedKmH, isNitro);
+    }
+
+    function updateTraffic(delta) {
+      trafficTimer += delta;
+      // High-frequency spawn check (every 0.28s) to keep all 5 lanes densely filled ahead
+      if (trafficTimer > 0.28) {
+        trafficTimer = 0;
+        spawnTraffic();
+      }
+
+      for (let i = trafficCars.length - 1; i >= 0; i--) {
+        const car = trafficCars[i];
+
+        // Move strictly straight along -Z (NO left/right movement)
+        car.position.z -= car.userData.speed * delta;
+        car.position.x = car.userData.lane; // Strictly locked in its lane
+        car.rotation.y = 0; // Forward down highway (-Z) with taillights facing player
+
+        // Distance relative to player car
+        const zDist = Math.abs(car.position.z - playerCar.position.z);
+        const xDist = Math.abs(car.position.x - playerCar.position.x);
+
+        // Exact Physical Touch Collision:
+        // Player car (with hover thrusters) is ~3.5m wide & traffic is ~2.0m wide.
+        // If xDist < 2.2m and zDist < 4.2m, the vehicles touch -> IMMEDIATE CRASH & GAME OVER!
+        if (zDist < 4.2 && xDist < 2.2) {
+          if (!isInvulnerable) {
+            triggerCrash();
+          }
+        }
+
+        // Near Miss: pass closely without touching (between 2.2m and 3.4m)
+        if (!car.userData.passed && zDist < 4.5 && xDist < 3.4 && xDist >= 2.2) {
+          car.userData.passed = true;
+          score += 250;
+          nitroFuel = Math.min(nitroFuel + 35, 100);
+          sound.playNearMiss();
+          showBanner('+250 NEAR MISS!');
+        }
+
+        // Zero-GC Recycle: reuse cars far behind the player instead of clone/remove churn
+        if (car.position.z > playerCar.position.z + 28) {
+          const newZ = playerCar.position.z - (165 + Math.random() * 55);
+          const newLane = LANES[Math.floor(Math.random() * LANES.length)];
+          let rowCount = 0;
+          let laneTaken = false;
+          for (let j = 0; j < trafficCars.length; j++) {
+            const other = trafficCars[j];
+            if (other === car) continue;
+            if (Math.abs(other.position.z - newZ) < 15) {
+              rowCount++;
+              if (other.userData.lane === newLane) { laneTaken = true; break; }
+            }
+          }
+          if (!laneTaken && rowCount < 3) {
+            car.position.set(newLane, 0, newZ);
+            car.userData.lane = newLane;
+            car.userData.passed = false;
+          } else {
+            car.position.z = newZ - 24;
+            car.userData.passed = false;
+          }
+        }
+      }
+    }
+
+    // Seamless Highway Loop
+    function updateHighway() {
+      if (!playerCar) return;
+      const playerZ = playerCar.position.z;
+
+      roadSegments.forEach(seg => {
+        if (seg.position.z > playerZ + 60) {
+          let furthestZ = playerZ;
+          roadSegments.forEach(s => {
+            if (s.position.z < furthestZ) furthestZ = s.position.z;
+          });
+          seg.position.z = furthestZ - SEGMENT_LENGTH;
+        }
+      });
+    }
+
+    // Smooth Frame-Rate Independent Camera Tracking
+    const _camTarget = new THREE.Vector3();
+    const _camLook = new THREE.Vector3();
+    function updateCamera(delta) {
+      if (!playerCar) return;
+
+      const offset = cameraOffsets[cameraMode];
+      _camTarget.set(
+        playerCar.position.x * 0.75 + offset.pos.x,
+        playerCar.position.y + offset.pos.y,
+        playerCar.position.z + offset.pos.z + (isNitro ? 0.45 : 0)
+      );
+
+      const camSmoothXY = 1 - Math.exp(-10 * delta);
+      const camSmoothZ = 1 - Math.exp(-24 * delta);
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, _camTarget.x, camSmoothXY);
+      camera.position.y = THREE.MathUtils.lerp(camera.position.y, _camTarget.y, camSmoothXY);
+      camera.position.z = THREE.MathUtils.lerp(camera.position.z, _camTarget.z, camSmoothZ);
+
+      _camLook.set(
+        playerCar.position.x * 0.5 + offset.look.x,
+        playerCar.position.y + offset.look.y,
+        playerCar.position.z + offset.look.z
+      );
+      camera.lookAt(_camLook);
+
+      const targetFov = 65 + (speed / nitroMaxSpeed) * 6;
+      if (Math.abs(camera.fov - targetFov) > 0.05) {
+        camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 1 - Math.exp(-6 * delta));
+        camera.updateProjectionMatrix();
+      }
+    }
+
+    /* ==========================================================
+       CRASH COUNTER & ADMOB CONTROLLER (PLAY STORE + WEB SIM)
+       - Top Banner: Always active at top without HUD overlap
+       - Interstitial Ad: Plays 1 ad after every 3 car accidents
+       - Rewarded Ad: "Watch Ad to Continue" keeps current score
+       ========================================================== */
+    let crashCount = 0;
+    try {
+      crashCount = parseInt(localStorage.getItem('cph_crash_count') || '0', 10) || 0;
+    } catch (e) {}
+
+    let lastInterstitialAt = 0;
+    let revivesUsedThisRun = 0;
+
+    const AdMobController = {
+      nativeReady: false,
+      interstitialLoaded: false,
+      rewardedLoaded: false,
+
+      hasNativeAdMob() {
+        return !!(window.Capacitor && window.Capacitor.isPluginAvailable && window.Capacitor.isPluginAvailable('AdMob') && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob);
+      },
+
+      async init() {
+        if (this.hasNativeAdMob()) {
+          try {
+            const { AdMob, BannerAdPluginEvents, InterstitialAdPluginEvents, RewardAdPluginEvents } = window.Capacitor.Plugins;
+            await AdMob.initialize({
+              requestTrackingAuthorization: true,
+              initializeForTesting: ADMOB_CONFIG.IS_TESTING
+            });
+            this.nativeReady = true;
+
+            // Keep Top Banner safe height synced with real AdMob banner size so it NEVER overlaps score/HUD
+            if (BannerAdPluginEvents) {
+              AdMob.addListener(BannerAdPluginEvents.SizeChanged, (size) => {
+                if (size && size.height > 0) {
+                  document.documentElement.style.setProperty('--ad-top-height', Math.max(size.height + 8, 56) + 'px');
+                }
+              });
+            }
+
+            if (InterstitialAdPluginEvents) {
+              AdMob.addListener(InterstitialAdPluginEvents.Loaded, () => { this.interstitialLoaded = true; });
+              AdMob.addListener(InterstitialAdPluginEvents.Dismissed, () => {
+                this.interstitialLoaded = false;
+                sound.resumeAfterAd();
+                this.preloadInterstitial();
+              });
+              AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, () => {
+                this.interstitialLoaded = false;
+                sound.resumeAfterAd();
+                this.preloadInterstitial();
+              });
+            }
+
+            if (RewardAdPluginEvents) {
+              AdMob.addListener(RewardAdPluginEvents.Loaded, () => { this.rewardedLoaded = true; });
+              AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
+                this.rewardedLoaded = false;
+                sound.resumeAfterAd();
+                this.preloadRewarded();
+              });
+              AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => {
+                this.rewardedLoaded = false;
+                sound.resumeAfterAd();
+                this.preloadRewarded();
+              });
+            }
+
+            // 1. Always show Top Banner Ad on startup
+            await this.showTopBanner();
+            // 2. Preload Interstitial & Rewarded Ads for instant zero-lag display
+            this.preloadInterstitial();
+            this.preloadRewarded();
+          } catch (e) {
+            console.warn('AdMob init error:', e);
+            document.documentElement.style.setProperty('--ad-top-height', '0px');
+          }
+        } else {
+          // Non-native browser environment: no fake banner
+          document.documentElement.style.setProperty('--ad-top-height', '0px');
+        }
+      },
+
+      async showTopBanner() {
+        if (!this.nativeReady) return;
+        try {
+          const { AdMob } = window.Capacitor.Plugins;
+          await AdMob.showBanner({
+            adId: ADMOB_CONFIG.BANNER_AD_ID,
+            adSize: 'ADAPTIVE_BANNER',
+            position: 'TOP_CENTER',
+            margin: 0,
+            isTesting: ADMOB_CONFIG.IS_TESTING
+          });
+        } catch (e) {
+          console.warn('Banner error:', e);
+        }
+      },
+
+      async preloadInterstitial() {
+        if (!this.nativeReady) return;
+        try {
+          const { AdMob } = window.Capacitor.Plugins;
+          await AdMob.prepareInterstitial({
+            adId: ADMOB_CONFIG.INTERSTITIAL_AD_ID,
+            isTesting: ADMOB_CONFIG.IS_TESTING
+          });
+          this.interstitialLoaded = true;
+        } catch (e) {
+          console.warn('Interstitial preload error:', e);
+        }
+      },
+
+      async preloadRewarded() {
+        if (!this.nativeReady) return;
+        try {
+          const { AdMob } = window.Capacitor.Plugins;
+          await AdMob.prepareRewardVideoAd({
+            adId: ADMOB_CONFIG.REWARDED_AD_ID,
+            isTesting: ADMOB_CONFIG.IS_TESTING
+          });
+          this.rewardedLoaded = true;
+        } catch (e) {
+          console.warn('Rewarded preload error:', e);
+        }
+      },
+
+      async showInterstitialOnTransition(onDone) {
+        if (!this.hasNativeAdMob() || !this.nativeReady || !this.interstitialLoaded) {
+          if (this.hasNativeAdMob() && this.nativeReady) this.preloadInterstitial();
+          if (onDone) onDone();
+          return;
+        }
+        sound.pauseForAd();
+        try {
+          const { AdMob, InterstitialAdPluginEvents } = window.Capacitor.Plugins;
+          let doneCalled = false;
+          const finish = () => {
+            if (doneCalled) return;
+            doneCalled = true;
+            sound.resumeAfterAd();
+            if (onDone) onDone();
+          };
+          const dListener = InterstitialAdPluginEvents ? await AdMob.addListener(InterstitialAdPluginEvents.Dismissed, () => {
+            if (dListener && dListener.remove) dListener.remove();
+            finish();
+          }) : null;
+          const fListener = InterstitialAdPluginEvents ? await AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, () => {
+            if (fListener && fListener.remove) fListener.remove();
+            finish();
+          }) : null;
+
+          lastInterstitialAt = Date.now();
+          await AdMob.showInterstitial();
+        } catch (e) {
+          console.warn('Native Interstitial skipped:', e);
+          sound.resumeAfterAd();
+          if (onDone) onDone();
+        }
+      }
+    };
+
+    function triggerCrash() {
+      if (gameOver) return;
+      gameOver = true;
+      shield = 0;
+      speed = 0;
+      document.getElementById('shield-bar').style.width = '0%';
+      sound.playCrash();
+
+      camera.position.x += (Math.random() - 0.5) * 2.5;
+      camera.position.y += (Math.random() - 0.5) * 2.5;
+
+      // Increment Car Accident Counter (Interstitial triggers cleanly on Restart, never unexpectedly over Game Over)
+      crashCount += 1;
+      try {
+        localStorage.setItem('cph_crash_count', String(crashCount));
+      } catch (e) {}
+
+      const canRevive = revivesUsedThisRun < ADMOB_CONFIG.MAX_REVIVES_PER_RUN;
+      const reviveBtn = document.getElementById('revive-btn');
+      const reviveSub = document.querySelector('.revive-sub');
+      if (reviveBtn) {
+        reviveBtn.style.display = canRevive ? 'inline-flex' : 'none';
+        reviveBtn.innerHTML = '<span style="font-size:22px;">🎬</span><span>WATCH AD TO CONTINUE</span>';
+      }
+      if (reviveSub) reviveSub.style.display = canRevive ? 'block' : 'none';
+
+      document.getElementById('final-stats').innerText =
+        `Distance: ${Math.floor(distance)}m | Final Score: ${score}`;
+      document.getElementById('gameover-screen').style.display = 'flex';
+    }
+
+    /* ==========================================================
+       REWARDED VIDEO AD & REVIVE SYSTEM (LIVE ADMOB ONLY)
+       ========================================================== */
+    function startRewardedAdFlow() {
+      if (revivesUsedThisRun >= ADMOB_CONFIG.MAX_REVIVES_PER_RUN) return;
+      sound.init();
+      if (!AdMobController.hasNativeAdMob()) {
+        const reviveBtn = document.getElementById('revive-btn');
+        if (reviveBtn) {
+          reviveBtn.innerHTML = '<span style="font-size:20px;">📱</span><span>ADS ACTIVE ON ANDROID APP</span>';
+        }
+        return;
+      }
+      showNativeAdMobRewarded();
+    }
+
+    async function showNativeAdMobRewarded() {
+      const reviveBtn = document.getElementById('revive-btn');
+      if (!AdMobController.nativeReady || !AdMobController.rewardedLoaded) {
+        AdMobController.preloadRewarded();
+        if (reviveBtn) {
+          reviveBtn.innerHTML = '<span style="font-size:20px;">⏳</span><span>AD LOADING... TAP AGAIN</span>';
+        }
+        return;
+      }
+      sound.pauseForAd();
+      try {
+        const { AdMob, RewardAdPluginEvents } = window.Capacitor.Plugins;
+        let rewardHandled = false;
+        const rewardListener = await AdMob.addListener(RewardAdPluginEvents.Rewarded, (reward) => {
+          if (rewardHandled) return;
+          rewardHandled = true;
+          console.log('AdMob reward verified:', reward);
+          if (rewardListener && rewardListener.remove) rewardListener.remove();
+          revivePlayer();
+        });
+        await AdMob.showRewardVideoAd();
+      } catch (e) {
+        console.warn('AdMob rewarded error:', e);
+        sound.resumeAfterAd();
+        AdMobController.preloadRewarded();
+        if (reviveBtn) {
+          reviveBtn.innerHTML = '<span style="font-size:20px;">⚠️</span><span>AD UNAVAILABLE • RESTART</span>';
+        }
+      }
+    }
+
+    function revivePlayer() {
+      revivesUsedThisRun += 1;
+      document.getElementById('gameover-screen').style.display = 'none';
+      sound.resumeAfterAd();
+
+      // Restore game state
+      gameOver = false;
+      shield = 100;
+      document.getElementById('shield-bar').style.width = '100%';
+
+      // Clear immediate traffic obstacle runway ahead (45m) so player doesn't instantly crash again
+      for (let i = trafficCars.length - 1; i >= 0; i--) {
+        const c = trafficCars[i];
+        if (c.position.z < playerCar.position.z + 5 && c.position.z > playerCar.position.z - 45) {
+          scene.remove(c);
+          trafficCars.splice(i, 1);
+        }
+      }
+
+      // Resume moving forward smoothly
+      speed = 18;
+      nitroFuel = Math.min(nitroFuel + 50, 100);
+      sound.playNearMiss();
+      showBanner('⚡ REVIVED! CONTINUE RACING!');
+
+      // 3.5 seconds flashing invulnerability
+      isInvulnerable = true;
+      let flashTime = 3.5;
+      const flashInterval = setInterval(() => {
+        flashTime -= 0.15;
+        if (playerCar) playerCar.visible = !playerCar.visible;
+        if (flashTime <= 0) {
+          clearInterval(flashInterval);
+          isInvulnerable = false;
+          if (playerCar) playerCar.visible = true;
+        }
+      }, 150);
+    }
+
+    function restartGame() {
+      const shouldShowInterstitial =
+        crashCount > 0 &&
+        crashCount % ADMOB_CONFIG.CRASHES_PER_INTERSTITIAL === 0 &&
+        Date.now() - lastInterstitialAt >= ADMOB_CONFIG.INTERSTITIAL_COOLDOWN_MS;
+
+      if (shouldShowInterstitial) {
+        AdMobController.showInterstitialOnTransition(() => {
+          resetRaceState();
+        });
+        return;
+      }
+      resetRaceState();
+    }
+
+    function resetRaceState() {
+      sound.resumeAfterAd();
+
+      revivesUsedThisRun = 0;
+      gameOver = false;
+      shield = 100;
+      score = 0;
+      distance = 0;
+      speed = 0;
+      steerVel = 0;
+      playerX = 0;
+      document.getElementById('shield-bar').style.width = '100%';
+      document.getElementById('gameover-screen').style.display = 'none';
+
+      initVisibleTraffic();
+
+      if (playerCar) {
+        playerCar.position.set(playerX, 0, 0);
+        playerCar.visible = true;
+      }
+      isInvulnerable = false;
+      roadSegments.forEach((seg, i) => {
+        seg.position.set(0, 0, -i * SEGMENT_LENGTH);
+      });
+    }
+
+    function updateHUD() {
+      const speedKmH = Math.round(Math.abs(speed) * 3.6);
+      document.getElementById('speed-val').innerText = speedKmH;
+      document.getElementById('dist-val').innerText = Math.floor(distance) + ' M';
+      document.getElementById('score-val').innerText = score;
+
+      document.getElementById('nitro-fill').style.width = nitroFuel + '%';
+      document.getElementById('nitro-pct').innerText = Math.floor(nitroFuel) + '%';
+
+      let gear = 'N';
+      if (speedKmH > 210) gear = 'GEAR 6';
+      else if (speedKmH > 160) gear = 'GEAR 5';
+      else if (speedKmH > 115) gear = 'GEAR 4';
+      else if (speedKmH > 70) gear = 'GEAR 3';
+      else if (speedKmH > 35) gear = 'GEAR 2';
+      else if (speedKmH > 0) gear = 'GEAR 1';
+      else if (speedKmH < 0) gear = 'REV';
+      document.getElementById('gear-val').innerText = gear;
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    let isOffline = !navigator.onLine;
+    let offlineCheckTimer = null;
+
+    function syncOnlineStatus(fromRetry = false) {
+      const online = navigator.onLine;
+      const overlay = document.getElementById('offline-overlay');
+      const statusText = document.getElementById('offline-status-text');
+
+      if (!online) {
+        isOffline = true;
+        Object.keys(keys).forEach(k => keys[k] = false);
+        sound.pauseForAd();
+        if (overlay) overlay.style.display = 'flex';
+        if (statusText) {
+          statusText.innerText = fromRetry
+            ? 'Abhi bhi net OFF hai. Wi-Fi / Mobile Data ON karein!'
+            : 'Waiting for internet connection...';
+        }
+        if (!offlineCheckTimer) {
+          offlineCheckTimer = setInterval(() => {
+            if (navigator.onLine) syncOnlineStatus();
+          }, 2500);
+        }
+      } else {
+        const wasOffline = isOffline;
+        isOffline = false;
+        if (offlineCheckTimer) {
+          clearInterval(offlineCheckTimer);
+          offlineCheckTimer = null;
+        }
+        if (overlay) overlay.style.display = 'none';
+        if (wasOffline) {
+          sound.resumeAfterAd();
+          if (AdMobController.hasNativeAdMob() && !AdMobController.nativeReady) {
+            AdMobController.init();
+          } else if (AdMobController.nativeReady) {
+            AdMobController.showTopBanner();
+            AdMobController.preloadInterstitial();
+            AdMobController.preloadRewarded();
+          }
+        }
+      }
+    }
+
+    window.addEventListener('online', () => syncOnlineStatus());
+    window.addEventListener('offline', () => syncOnlineStatus());
+    document.getElementById('offline-retry-btn').addEventListener('click', () => syncOnlineStatus(true));
+
+    // Play Store Audio/Input Lifecycle Safety
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        Object.keys(keys).forEach(k => keys[k] = false);
+        sound.pauseForAd();
+      } else {
+        syncOnlineStatus();
+        if (!isOffline) sound.resumeAfterAd();
+      }
+    });
+
+    init();
+    syncOnlineStatus();
+    AdMobController.init();
+    animate();
+  </script>
+</body>
+</html>

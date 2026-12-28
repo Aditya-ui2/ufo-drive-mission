@@ -1,0 +1,17 @@
+{
+  "appId": "com.cyberpunkhighway.racer",
+  "appName": "UFO Drive Mission",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#040714",
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "AdMob": {
+      "initializeForTesting": false
+    }
+  }
+}
