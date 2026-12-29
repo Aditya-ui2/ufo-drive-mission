@@ -1375,6 +1375,8 @@
     function loadAssets() {
       const manager = new THREE.LoadingManager();
 
+      let assetsReady = false;
+
       manager.onProgress = function(url, itemsLoaded, itemsTotal) {
         const pct = Math.floor((itemsLoaded / itemsTotal) * 100);
         document.getElementById('progress-fill').style.width = Math.max(pct, 20) + '%';
@@ -1382,23 +1384,24 @@
       };
 
       manager.onLoad = function() {
+        assetsReady = true;
         document.getElementById('progress-fill').style.width = '100%';
-        document.getElementById('loading-status').innerText = 'All 3D Cars Ready! Click Ignite!';
+        document.getElementById('loading-status').innerText = 'All 3D Models Ready!';
         document.getElementById('start-btn').style.display = 'block';
       };
 
       manager.onError = function(url) {
         console.warn('Error loading asset:', url);
-        // Never freeze the user: always show start button
         document.getElementById('start-btn').style.display = 'block';
       };
 
-      // Guaranteed Safety Timeout: Never let user get stuck on loading screen
+      // Safety Timeout (25s for slower mobile Wi-Fi downloads of 3D models)
       setTimeout(() => {
-        document.getElementById('progress-fill').style.width = '100%';
-        document.getElementById('loading-status').innerText = 'Ready to Race!';
-        document.getElementById('start-btn').style.display = 'block';
-      }, 3000);
+        if (!assetsReady) {
+          document.getElementById('loading-status').innerText = 'Ready (Models still syncing...)';
+          document.getElementById('start-btn').style.display = 'block';
+        }
+      }, 25000);
 
       const loader = new THREE.GLTFLoader(manager);
 
@@ -1415,7 +1418,8 @@
           const maxDim = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
           const carScale = 4.8 / maxDim;
 
-          // Clean up fallback car
+          // Clean up fallback car while preserving current Z position if race already started
+          const prevZ = playerCar ? playerCar.position.z : 0;
           if (playerCar) scene.remove(playerCar);
 
           playerCar = new THREE.Group();
@@ -1424,7 +1428,7 @@
           playerCar.add(loadedMesh);
 
           playerCar.rotation.y = Math.PI;
-          playerCar.position.set(playerX, 0, 0);
+          playerCar.position.set(playerX, 0, prevZ);
 
           createCarLights(playerCar);
           createNitroFlames(playerCar);
