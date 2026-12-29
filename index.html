@@ -12,7 +12,7 @@
   <title>UFO DRIVE MISSION - 60FPS HIGH PERFORMANCE</title>
   <style>
     :root {
-      --ad-top-height: 56px;
+      --ad-top-height: 66px;
     }
     * {
       box-sizing: border-box;
@@ -2136,7 +2136,7 @@
             if (BannerAdPluginEvents) {
               AdMob.addListener(BannerAdPluginEvents.SizeChanged, (size) => {
                 if (size && size.height > 0) {
-                  document.documentElement.style.setProperty('--ad-top-height', Math.max(size.height + 8, 56) + 'px');
+                  document.documentElement.style.setProperty('--ad-top-height', Math.max(size.height + 16, 66) + 'px');
                 }
               });
             }
@@ -2190,7 +2190,7 @@
           const { AdMob } = window.Capacitor.Plugins;
           await AdMob.showBanner({
             adId: ADMOB_CONFIG.BANNER_AD_ID,
-            adSize: 'ADAPTIVE_BANNER',
+            adSize: 'BANNER',
             position: 'TOP_CENTER',
             margin: 0,
             isTesting: ADMOB_CONFIG.IS_TESTING
