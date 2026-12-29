@@ -13,7 +13,6 @@ const FILES_TO_COPY = [
   'PRIVACY_POLICY.html',
   '50s_futuristic_car_-_packard_hawk.glb',
   'generic_passenger_car_pack.glb',
-  'realistic_road_highway_gameready.glb',
   'buildings.glb'
 ];
 

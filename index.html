@@ -1062,7 +1062,7 @@
     // Highway Geometry Parameters (Clean, Straight, Seamless)
     const ROAD_WIDTH = 24; // 4-lane wide highway
     const SEGMENT_LENGTH = 80;
-    const SEGMENT_COUNT = 4;
+    const SEGMENT_COUNT = 3;
     const LANES = [-7.5, -3.75, 0, 3.75, 7.5]; // 5 dynamic lanes including center!
     const ROAD_LIMIT_X = 10.5; // Guardrails
 
@@ -1104,15 +1104,15 @@
       scene.background = new THREE.Color(0x060918);
       scene.fog = new THREE.FogExp2(0x060918, 0.0075);
 
-      camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 280);
+      camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 220);
       camera.position.set(0, 3.5, 8);
 
       const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 900;
       renderer = new THREE.WebGLRenderer({ antialias: !isMobileDevice, powerPreference: "high-performance" });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(isMobileDevice ? Math.min(window.devicePixelRatio, 1.0) : Math.min(window.devicePixelRatio, 1.25));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.2;
+      renderer.setPixelRatio(isMobileDevice ? Math.min(window.devicePixelRatio, 0.85) : Math.min(window.devicePixelRatio, 1.25));
+      renderer.toneMapping = isMobileDevice ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
       renderer.outputEncoding = THREE.sRGBEncoding;
       container.appendChild(renderer.domElement);
 
@@ -1614,11 +1614,12 @@
       });
     }
 
-    // Populate City Buildings along both sides of the highway (Lightweight: 2 per side per segment)
+    // Populate City Buildings along both sides of the highway (Ultra-Lightweight)
     function populateHighwayBuildings(prefabs) {
       if (!prefabs || prefabs.length === 0) return;
 
-      const zOffsets = [-22, 22];
+      const isMob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 900;
+      const zOffsets = isMob ? [0] : [-22, 22];
 
       roadSegments.forEach((seg, segIdx) => {
         zOffsets.forEach((zOff, zIdx) => {
